@@ -56,12 +56,14 @@ const ambient = document.querySelector('#ambient-video');
 const intro = document.querySelector('#intro-video');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const ambientStartTime = 16;
+const ambientEndTime = 90;
 ambient.loop = false;
 let ambientLoading = false;
 let ambientPrepared = false;
 let introductionFinished = false;
 let inView = true;
 let viewerOpen = false;
+let ambientFrame = null;
 function syncMotion() {
   const canPlay = !reducedMotion.matches && inView && !document.hidden && !viewerOpen;
   const active = introductionFinished ? ambient : intro;
@@ -72,6 +74,8 @@ function syncMotion() {
       ambientLoading = true;
       ambient.preload = 'auto';
       ambient.load();
+    } else if (ambient.readyState >= 1 && !ambient.seeking) {
+      ambient.currentTime = ambientStartTime;
     }
     return;
   }
@@ -82,11 +86,38 @@ intro.addEventListener('ended', () => { introductionFinished = true; syncMotion(
 intro.addEventListener('error', () => { introductionFinished = true; syncMotion(); });
 ambient.addEventListener('loadedmetadata', () => { ambient.currentTime = ambientStartTime; });
 ambient.addEventListener('seeked', () => { ambientPrepared = true; syncMotion(); });
-ambient.addEventListener('ended', () => {
+function restartIntroduction() {
+  if (!introductionFinished) return;
+  introductionFinished = false;
+  ambient.pause();
   ambientPrepared = false;
-  ambient.currentTime = ambientStartTime;
+  intro.currentTime = 0;
+  intro.classList.remove('is-hidden');
+  syncMotion();
+}
+// Check every presented frame where supported; timeupdate is the fallback.
+function watchAmbientFrame() {
+  if (!ambient.requestVideoFrameCallback || ambientFrame !== null || ambient.paused) return;
+  ambientFrame = ambient.requestVideoFrameCallback((_, metadata) => {
+    ambientFrame = null;
+    if (metadata.mediaTime >= ambientEndTime) restartIntroduction();
+    else watchAmbientFrame();
+  });
+}
+ambient.addEventListener('timeupdate', () => {
+  if (ambient.currentTime >= ambientEndTime) restartIntroduction();
 });
-ambient.addEventListener('playing', () => intro.classList.add('is-hidden'));
+ambient.addEventListener('ended', restartIntroduction);
+ambient.addEventListener('pause', () => {
+  if (ambientFrame !== null) {
+    ambient.cancelVideoFrameCallback(ambientFrame);
+    ambientFrame = null;
+  }
+});
+ambient.addEventListener('playing', () => {
+  intro.classList.add('is-hidden');
+  watchAmbientFrame();
+});
 new IntersectionObserver(entries => {
   inView = entries[0].isIntersecting;
   syncMotion();
