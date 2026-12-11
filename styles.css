@@ -194,10 +194,15 @@ input[type=radio] { accent-color: var(--blue); margin: 0; width: 15px; height: 1
 #form-status.error { color: #b42335; }
 #form-status.success { color: #237a42; }
 .honey { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.footer { display: flex; align-items: center; gap: 34px; padding-block: 26px; }
+.footer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 34px; padding-block: 26px; }
+.footer-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 34px; }
 .footer .brand { width: 140px; }
 .footer p { font-size: .8125rem; color: var(--muted); }
-.footer > span { margin-left: auto; font-size: .75rem; color: var(--muted); }
+.footer-copyright { font-size: .75rem; color: var(--muted); text-align: center; }
+.footer-developer { justify-self: end; display: grid; justify-items: center; gap: 6px; }
+.footer-developer > span { font-size: .6875rem; color: #737373; }
+.footer-developer a { display: block; width: 120px; }
+.footer-developer img { display: block; width: 100%; height: auto; }
 .skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 13px; background: white; border: 2px solid var(--blue); }
 .skip-link:focus { top: 16px; }
 
@@ -331,9 +336,9 @@ body.viewer-open { overflow: hidden; }
   .form-row { grid-template-columns: 1fr; gap: 0; }
   .contact-options { gap: 6px; }
   .contact-options label { font-size: .8125rem; gap: 5px; }
-  .footer { flex-wrap: wrap; gap: 13px; justify-content: space-between; }
-  .footer p { width: 100%; order: 3; }
-  .footer > span { margin-left: 0; }
+  .footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; }
+  .footer p { width: 100%; margin: 0; }
+  .footer-copyright { grid-column: 1 / -1; grid-row: 2; }
   .media-dialog { padding: max(13px, env(safe-area-inset-top)) max(13px, env(safe-area-inset-right)) max(13px, env(safe-area-inset-bottom)) max(13px, env(safe-area-inset-left)); }
   .viewer-toolbar { align-items: center; }
   .viewer-toolbar h2 { font-size: .875rem; }

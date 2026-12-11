@@ -8,7 +8,7 @@ const assets = [
   'media/introduccion.mp4', 'media/intro-poster.jpg',
   'media/por-que-domora-final-poster.jpg', 'media/recorrido-poster.jpg',
   'media/domora-connectivity-original-logo.png',
-  'brand/logo-horizontal.png', 'brand/symbol.png', 'fonts/manrope-variable.ttf',
+  'brand/logo-horizontal.png', 'brand/symbol.png', 'brand/binai.png', 'fonts/manrope-variable.ttf',
   ...['security', 'resources', 'heritage', 'community'].map(name => `icons/${name}.svg`),
   ...Array.from({ length: 9 }, (_, index) => `screens/app-${String(index + 1).padStart(2, '0')}.png`),
 ];
