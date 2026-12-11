@@ -25,7 +25,7 @@ def convert(*args):
 for number in range(1, 10):
     shutil.copy2(source / f'DOMORA PIC_{number:02}.png', screens / f'app-{number:02}.png')
 
-shutil.copy2(source / 'Domora_Por_Que_Final.mp4', media / 'por-que-domora-final.mp4')
+shutil.copy2(source / 'Domora_Por_Que_Final_Actualizado.mp4', media / 'por-que-domora-final.mp4')
 for name in ['por-que-domora-final', 'recorrido']:
     convert('-i', media / f'{name}.mp4', '-frames:v', '1', '-q:v', '2', media / f'{name}-poster.jpg')
     frames = imageio_ffmpeg.read_frames(str(media / f'{name}.mp4'))

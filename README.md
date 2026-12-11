@@ -10,9 +10,9 @@ Los símbolos de QR, registros, reservas, calendario, incidencias y eventos se d
 
 Los videos se presentan en orden recorrido/concepto, con portadas extraídas de su primer fotograma, proporción vertical y ficha lateral. Solo se reproducen al pulsar play y se abren en un visor que ocupa la pantalla disponible. En móvil las fichas se apilan. El visor de capturas también permite ampliarlas y se cierra con su botón o Escape.
 
-«Por qué Domora» usa `Domora_Por_Que_Final.mp4` (720 × 1280, 104.5 segundos) tanto en el fondo como en el reproductor. Se publica como `public/media/por-que-domora-final.mp4`, con nueva portada extraída del primer fotograma y duración visible de 1:45.
+«Por qué Domora» usa `Domora_Por_Que_Final_Actualizado.mp4` (720 × 1280, 106.3 segundos) tanto en el fondo como en el reproductor. Se publica como `public/media/por-que-domora-final.mp4`, con nueva portada extraída del primer fotograma y duración visible de 1:46.
 
-Solo en la portada, el ciclo repite la introducción de Domora y después el video desde el segundo 16 hasta el segundo 90 (1:30). Al llegar al corte, vuelve a comenzar la introducción. La reproducción del video espera a completar el salto al segundo 16 antes de mostrarse. El reproductor completo conserva el inicio y la duración originales.
+Solo en la portada, el ciclo repite la introducción de Domora y después el video desde el segundo 18 hasta el segundo 91 (1:31). Al llegar al corte, vuelve a comenzar la introducción. La reproducción del video espera a completar el salto al segundo 18 antes de mostrarse. El reproductor completo conserva el inicio y la duración originales.
 
 El GIF original se conserva. La introducción usa una versión MP4 a 30 fps con interpolación y velocidad 1.1×; al terminar se funde con el video de fondo. Respeta la preferencia de movimiento reducido y se pausa fuera de vista, con la pestaña oculta o al abrir el visor.
 

@@ -55,8 +55,8 @@ features.forEach(detail => detail.addEventListener('toggle', () => {
 const ambient = document.querySelector('#ambient-video');
 const intro = document.querySelector('#intro-video');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const ambientStartTime = 16;
-const ambientEndTime = 90;
+const ambientStartTime = 18;
+const ambientEndTime = 91;
 ambient.loop = false;
 let ambientLoading = false;
 let ambientPrepared = false;
