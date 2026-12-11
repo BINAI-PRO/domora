@@ -6,7 +6,7 @@ La presentación incluye ocho módulos desplegables con nueve capturas proporcio
 
 El infográfico utiliza la composición aprobada de ImageGen como fondo (`public/media/domora-connectivity-original-logo.png`) y el archivo original `public/brand/logo-horizontal.png` como capa independiente: ocupa la proporción áurea complementaria del 38.1966 % del ancho del gráfico y se centra exactamente en ambos ejes (50 % / 50 %). Conserva exactamente las letras del logotipo, sin base circular, sombras ni sustituciones tipográficas. La imagen de fondo conserva los dispositivos, rótulos y tarjetas aprobados. El último prompt de edición pidió eliminar solo el logo central de esa imagen para colocar el original encima, sin alterar ningún otro elemento.
 
-Los símbolos de QR, registros, reservas, calendario, incidencias y eventos se desplazan por rutas SVG sobre la ilustración. Esta animación es explicativa y no representa tráfico de datos real. Se pausa fuera de pantalla, con la pestaña oculta o al abrir otros medios; respeta movimiento reducido. El gráfico puede ampliarse y recorrerse en pantallas pequeñas conservando su composición.
+Los símbolos de QR, registros, reservas, calendario, incidencias y eventos se desplazan por rutas SVG sobre la ilustración. Esta animación es explicativa y no representa tráfico de datos real. Se pausa fuera de pantalla, con la pestaña oculta o al abrir otros medios; respeta movimiento reducido. El gráfico se adapta al ancho disponible sin textos adicionales ni botón de ampliación.
 
 Los videos se presentan en orden recorrido/concepto, con portadas extraídas de su primer fotograma, proporción vertical y ficha lateral. Solo se reproducen al pulsar play y se abren en un visor que ocupa la pantalla disponible. En móvil las fichas se apilan. El visor de capturas también permite ampliarlas y se cierra con su botón o Escape.
 
@@ -63,3 +63,5 @@ Incluye un campo trampa, comprobación del origen, límite de tamaño y un lími
 - Recursos de marca: `apps/user/public/domora` de NMS.
 
 Los archivos del proyecto NMS se consultaron sin modificarlos. No se ejecutaron migraciones, navegadores ni pruebas de correo.
+
+El visor de videos utiliza la imagen aérea de la comunidad (`media/intro-poster.jpg`) extendida con desenfoque CSS y una capa de contraste. En video se muestra solo la × de cierre; el título sigue disponible para lectores de pantalla. El visor de capturas conserva sus títulos y controles.

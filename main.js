@@ -98,10 +98,6 @@ reducedMotion.addEventListener('change', syncMotion);
 // original transparent asset, independently scaled without changing lettering.
 const connectivity = document.querySelector('.connectivity-visual');
 const connectivityArt = connectivity.querySelector('.connectivity-art');
-const connectivityStage = document.querySelector('.connectivity-stage');
-const connectivityDialog = document.querySelector('#connectivity-dialog');
-const connectivityViewport = connectivityDialog.querySelector('.connectivity-dialog-viewport');
-const connectivityExpand = document.querySelector('.connectivity-expand');
 const routeModels = new Map();
 connectivity.querySelectorAll('[id^="orbit-route-"]').forEach(path => {
   routeModels.set(path.id.replace('orbit-route-', ''), { path, length: path.getTotalLength() });
@@ -137,8 +133,7 @@ function syncConnectivity() {
   const ready = connectivityArt.complete && connectivityArt.naturalWidth > 0;
   connectivity.classList.toggle('is-ready', ready);
   const canRun = ready && !reducedMotion.matches && !document.hidden
-    && (connectivityVisible || connectivityDialog.open)
-    && (!viewerOpen || connectivityDialog.open);
+    && connectivityVisible && !viewerOpen;
   if (canRun && connectivityFrame === null) {
     connectivityLastTime = null;
     connectivityFrame = requestAnimationFrame(drawConnectivity);
@@ -156,25 +151,6 @@ new IntersectionObserver(entries => {
   connectivityVisible = entries[0].isIntersecting;
   syncConnectivity();
 }, { threshold: .03 }).observe(connectivity);
-connectivityExpand.addEventListener('click', () => {
-  viewerOpen = true;
-  document.body.classList.add('viewer-open');
-  connectivityDialog.showModal();
-  connectivityViewport.append(connectivity);
-  // Keep the original composition; on a narrow phone the enlarged view pans.
-  connectivityViewport.scrollLeft = (connectivityViewport.scrollWidth - connectivityViewport.clientWidth) / 2;
-  syncMotion();
-  syncConnectivity();
-});
-connectivityDialog.querySelector('.connectivity-close').addEventListener('click', () => connectivityDialog.close());
-connectivityDialog.addEventListener('close', () => {
-  connectivityStage.append(connectivity);
-  viewerOpen = false;
-  document.body.classList.remove('viewer-open');
-  connectivityExpand.focus({ preventScroll: true });
-  syncMotion();
-  syncConnectivity();
-});
 
 // First-frame covers never autoplay. A click opens a full-viewport player.
 const dialog = document.querySelector('#media-dialog');
@@ -185,6 +161,7 @@ const viewerStatus = document.querySelector('#viewer-status');
 let returnFocus;
 function openViewer(trigger) {
   returnFocus = trigger;
+  dialog.classList.toggle('is-video', Boolean(trigger.dataset.video));
   viewerOpen = true;
   syncMotion();
   syncConnectivity();
@@ -215,6 +192,7 @@ document.querySelectorAll('[data-image]').forEach(button => button.addEventListe
 dialog.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   player.pause();
+  dialog.classList.remove('is-video');
   player.removeAttribute('src');
   player.load();
   fullImage.removeAttribute('src');
