@@ -30,31 +30,45 @@ npm run build
 npm start
 ```
 
-`npm run dev` sirve la fuente; `npm start` sirve `dist` y la API en el puerto 3000. El build incluye los videos originales y requiere espacio suficiente. No se requieren migraciones ni acceso a la base de datos. La publicación depende del proveedor de alojamiento; una plataforma exclusivamente estática no puede ejecutar el envío SMTP. No se ha publicado ni enviado correo de prueba.
+`npm run dev` sirve la fuente; `npm start` sirve `dist` y la API en el puerto 3000. El build incluye los videos originales y requiere espacio suficiente. Build y Lint no requieren acceso a la base de datos. El formulario requiere la tabla de Supabase indicada abajo. La publicación depende del proveedor de alojamiento; una plataforma exclusivamente estática no puede ejecutar el envío SMTP. No se ha publicado ni enviado correo de prueba.
 
 En Vercel, `vercel.json` declara el build `npm run build`, el preset Other (`framework: null`) y la salida `dist`. Esa carpeta contiene `index.html` y los recursos publicados. La carpeta `public` contiene los recursos fuente y no es la salida del sitio completo. Vercel ejecuta `api/demo.js` como función de servidor; `server.js` se utiliza para el entorno local o un alojamiento Node persistente.
 
-## Correo Zoho: configuración pendiente
+## Solicitudes: Supabase y correo por Google Workspace
 
 Copiar `.env.example` a `.env.local` y completar **solo en el servidor**. En producción usar el gestor de secretos del alojamiento. Ninguna variable SMTP debe tener prefijos públicos como `VITE_` o `NEXT_PUBLIC_`.
 
 | Variable | Configuración |
 | --- | --- |
-| `SMTP_HOST` | Servidor indicado en la cuenta de Zoho, según región y plan. Para organizaciones de pago en el centro .com suele ser `smtppro.zoho.com`. |
+| `SUPABASE_URL` | URL del proyecto Supabase NMS. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave privada `service_role`, exclusiva del servidor. |
+| `SMTP_HOST` | `smtp.gmail.com`. |
 | `SMTP_PORT` | `465` con SSL o `587` con STARTTLS. |
 | `SMTP_SECURE` | `true` para 465; `false` para 587. STARTTLS es obligatorio con 587. |
-| `SMTP_USER` | Correo completo del buzón principal que posee el alias. |
-| `SMTP_PASSWORD` | Contraseña SMTP o contraseña específica de aplicación, según la cuenta. |
-| `MAIL_FROM` | `contacto@domora.cc`, después de habilitarlo como alias/remitente de ese buzón. |
+| `SMTP_USER` | Correo completo de la cuenta de Google Workspace que enviará los mensajes. |
+| `SMTP_PASSWORD` | Contraseña de aplicación de Google, sin espacios. |
+| `MAIL_FROM` | La misma cuenta SMTP o un remitente autorizado en esa cuenta. |
 | `DEMO_TO` | `gestion@bisalom.com`. |
-| `DEMO_CC` | `contacto@binai.pro`. |
+| `DEMO_CC` | `contacto@domora.cc,contacto@binai.pro`. |
 | `SITE_ORIGIN` | Origen exacto del sitio, por defecto `https://www.domora.cc`. |
 
-[Configuración oficial de Zoho](https://www.zoho.com/mail/help/zoho-smtp.html). No usar la contraseña del alias: autenticar con el buzón propietario. Reiniciar el servidor después de modificar el entorno. Confirmar SPF y DKIM del dominio en Zoho antes de habilitar el formulario públicamente.
+[Contraseñas de aplicaciones de Google](https://support.google.com/accounts/answer/185833?hl=es). Requiere verificación en dos pasos y que la organización permita esas contraseñas. No requiere un proyecto de Google Cloud. Reiniciar el servidor local o volver a desplegar en Vercel después de modificar las variables. Para migrar posteriormente a Zoho, sustituir la configuración SMTP y usar un remitente autorizado por ese proveedor.
 
-La API valida los datos y envía primero la solicitud interna, con Reply-To del interesado, y después la confirmación al interesado. Solo confirma el registro cuando SMTP acepta al destinatario principal; esto no garantiza la entrega final al buzón. Si falla únicamente la confirmación, la página informa que la solicitud sí fue recibida. Sin credenciales devuelve estado 503 y conserva los datos del formulario.
+### Crear la tabla manualmente
 
-Incluye un campo trampa, comprobación del origen, límite de tamaño y un límite temporal en memoria. Para múltiples instancias o funciones serverless se debe adaptar el límite a un almacenamiento compartido al definir el alojamiento. No guarda solicitudes en una base de datos. Las credenciales y datos del interesado no se imprimen en los logs.
+1. Abrir el SQL Editor del proyecto NMS en Supabase.
+2. Ejecutar manualmente `docs/sql/20261210_domora_demo_requests.sql`, disponible en este equipo y excluido de Git mediante las reglas existentes `docs/sql/` y `*.sql`. Ese archivo no viajará con un clon o despliegue del repositorio.
+3. Configurar las variables anteriores en Vercel para el entorno publicado y volver a desplegar.
+
+El SQL crea únicamente `public.domora_demo_requests`, habilita RLS, revoca el acceso público y concede SELECT, INSERT y UPDATE a `service_role`. No modifica tablas existentes de NMS. El esquema `public` debe estar expuesto en la Data API del proyecto para que el servidor pueda acceder a esta tabla; las restricciones anteriores impiden el acceso de `anon` y `authenticated`.
+
+La API valida los datos y guarda nombre, empresa/residencial, correo, teléfono, preferencia y notas, junto con una referencia UUID y fecha de creación. Solo después intenta el correo interno con Reply-To del interesado y la confirmación al solicitante. Ambos envíos son independientes: un error en el interno no impide intentar la confirmación. La conexión a Supabase usa la Data API desde el servidor; no se necesitan variables `NEXT_PUBLIC_SUPABASE_*` ni una clave `anon`.
+
+La tabla registra `internal_email_status` y `confirmation_email_status`: `pending` mientras no haya un resultado registrado, `accepted` cuando SMTP acepta los destinatarios y `failed` cuando falla. El envío interno admite también `partial` si solo acepta algunos destinatarios. La aceptación SMTP no garantiza la entrega final al buzón. Si falla la actualización de los estados, se conserva la solicitud y se registra `demo_email_status_update_failed` con su referencia; los estados pueden permanecer en `pending`. No hay reintentos automáticos de correo.
+
+Sin variables de Supabase, la API devuelve 503. Si no logra guardar, no envía correos y conserva los datos del formulario. Una vez guardada la solicitud, devuelve éxito aunque fallen los correos; si falla la confirmación, lo informa al visitante para que no repita la solicitud. La solicitud también se conserva si faltan las credenciales SMTP.
+
+Incluye un campo trampa, comprobación del origen, límite de tamaño y un límite temporal en memoria. Para múltiples instancias o funciones serverless se debe adaptar el límite a un almacenamiento compartido al definir el alojamiento. Las credenciales y datos del interesado no se imprimen en los logs. Guardar secretos en `.env.local` y en Vercel; `.env.example` solo debe contener ejemplos sin credenciales.
 
 ## Referencias
 
