@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+docs/sql/
+*.sql
+*.log
+tmp/
