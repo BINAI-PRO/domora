@@ -32,6 +32,8 @@ npm start
 
 `npm run dev` sirve la fuente; `npm start` sirve `dist` y la API en el puerto 3000. El build incluye los videos originales y requiere espacio suficiente. No se requieren migraciones ni acceso a la base de datos. La publicación depende del proveedor de alojamiento; una plataforma exclusivamente estática no puede ejecutar el envío SMTP. No se ha publicado ni enviado correo de prueba.
 
+En Vercel, `vercel.json` declara el build `npm run build`, el preset Other (`framework: null`) y la salida `dist`. Esa carpeta contiene `index.html` y los recursos publicados. La carpeta `public` contiene los recursos fuente y no es la salida del sitio completo. Vercel ejecuta `api/demo.js` como función de servidor; `server.js` se utiliza para el entorno local o un alojamiento Node persistente.
+
 ## Correo Zoho: configuración pendiente
 
 Copiar `.env.example` a `.env.local` y completar **solo en el servidor**. En producción usar el gestor de secretos del alojamiento. Ninguna variable SMTP debe tener prefijos públicos como `VITE_` o `NEXT_PUBLIC_`.
